@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CBB Stats | March Madness Research</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">CBB Stats</div>
+      <nav>
+        <button class="tab-btn active" data-tab="teams">Teams</button>
+        <button class="tab-btn" data-tab="players">Players</button>
+        <button class="tab-btn" data-tab="compare">Compare</button>
+        <button class="tab-btn" data-tab="leaders">Leaders</button>
+        <button class="tab-btn" data-tab="predict">Predict</button>
+      </nav>
+      <div class="season-picker">
+        <label for="season-select">Season</label>
+        <select id="season-select"></select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TEAMS TAB -->
+    <section id="tab-teams" class="tab active">
+      <div class="search-bar">
+        <input id="team-search" type="text" placeholder="Search team name…" autocomplete="off" />
+        <button id="team-search-btn">Search</button>
+        <button id="team-all-btn" class="secondary">Show All Teams</button>
+      </div>
+      <div id="teams-table-wrap">
+        <p class="hint">Search for a team or click "Show All Teams" to load the full season standings.</p>
+      </div>
+    </section>
+
+    <!-- PLAYERS TAB -->
+    <section id="tab-players" class="tab">
+      <div class="search-bar">
+        <input id="player-search" type="text" placeholder="Search player name…" autocomplete="off" />
+        <button id="player-search-btn">Search</button>
+      </div>
+      <div id="player-search-results"></div>
+      <div id="player-detail"></div>
+    </section>
+
+    <!-- COMPARE TAB -->
+    <section id="tab-compare" class="tab">
+      <div class="compare-controls">
+        <div class="compare-type-toggle">
+          <button class="compare-type active" data-type="players">Players</button>
+          <button class="compare-type" data-type="teams">Teams</button>
+        </div>
+
+        <div id="compare-players-inputs" class="compare-inputs">
+          <div class="compare-slot" data-slot="0">
+            <input type="text" placeholder="Player 1 name…" class="compare-search-input" />
+            <div class="compare-dropdown"></div>
+            <div class="compare-selected-label"></div>
+          </div>
+          <div class="vs-label">VS</div>
+          <div class="compare-slot" data-slot="1">
+            <input type="text" placeholder="Player 2 name…" class="compare-search-input" />
+            <div class="compare-dropdown"></div>
+            <div class="compare-selected-label"></div>
+          </div>
+          <button id="compare-players-btn">Compare Players</button>
+        </div>
+
+        <div id="compare-teams-inputs" class="compare-inputs hidden">
+          <div class="compare-slot" data-slot="0">
+            <input type="text" placeholder="Team 1 name…" class="compare-team-input" />
+            <div class="compare-dropdown"></div>
+            <div class="compare-selected-label"></div>
+          </div>
+          <div class="vs-label">VS</div>
+          <div class="compare-slot" data-slot="1">
+            <input type="text" placeholder="Team 2 name…" class="compare-team-input" />
+            <div class="compare-dropdown"></div>
+            <div class="compare-selected-label"></div>
+          </div>
+          <button id="compare-teams-btn">Compare Teams</button>
+        </div>
+      </div>
+      <div id="compare-result"></div>
+    </section>
+
+    <!-- LEADERS TAB -->
+    <section id="tab-leaders" class="tab">
+      <div class="leaders-controls">
+        <label for="leaders-stat">Stat:</label>
+        <select id="leaders-stat" title="Select stat category">
+          <option value="pts">Points</option>
+          <option value="trb">Rebounds</option>
+          <option value="ast">Assists</option>
+          <option value="stl">Steals</option>
+          <option value="blk">Blocks</option>
+          <option value="fg_pct">FG%</option>
+          <option value="fg3_pct">3P%</option>
+          <option value="ft_pct">FT%</option>
+        </select>
+        <button id="leaders-load-btn" type="button">Load Leaders</button>
+      </div>
+      <div id="leaders-result"></div>
+    </section>
+
+    <!-- PREDICT TAB -->
+    <section id="tab-predict" class="tab">
+      <div class="predict-intro">
+        <p>
+          The ML model is trained on KenPom-style stats (Offensive/Defensive Rating, Pace,
+          Four Factors, 3-Point rate, SRS, SOS) from 2017–2024 seasons.
+          Select two teams from the current season and click <strong>Predict</strong>.
+        </p>
+        <div class="predict-train-row">
+          <button id="predict-train-btn" type="button" class="secondary">Train / Retrain Model</button>
+          <span id="predict-train-status" class="train-status"></span>
+        </div>
+      </div>
+
+      <div class="predict-controls">
+        <div class="predict-slot" id="predict-slot-a">
+          <label class="predict-slot-label">Team A</label>
+          <input type="text" id="predict-input-a" placeholder="Search team…" autocomplete="off" />
+          <div class="compare-dropdown" id="predict-dropdown-a"></div>
+          <div class="compare-selected-label" id="predict-selected-a"></div>
+        </div>
+
+        <div class="predict-vs">VS</div>
+
+        <div class="predict-slot" id="predict-slot-b">
+          <label class="predict-slot-label">Team B</label>
+          <input type="text" id="predict-input-b" placeholder="Search team…" autocomplete="off" />
+          <div class="compare-dropdown" id="predict-dropdown-b"></div>
+          <div class="compare-selected-label" id="predict-selected-b"></div>
+        </div>
+
+        <button id="predict-btn" type="button">Predict Winner</button>
+      </div>
+
+      <div id="predict-result"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
