@@ -15,6 +15,7 @@ import re
 import threading
 import numpy as np
 import joblib
+import requests
 
 # ---------------------------------------------------------------------------
 # Feature columns (must match column names returned by scraper)
@@ -119,6 +120,14 @@ def build_training_data(seasons: list[int], pairs_per_season: int = 6000):
         print(f"  Collecting {season}…", flush=True)
         try:
             rows = scraper.get_advanced_team_stats(season)
+        except requests.HTTPError as exc:
+            if exc.response is not None and exc.response.status_code == 403:
+                raise RuntimeError(
+                    "Training unavailable: Sports Reference blocks advanced stats, "
+                    "and ESPN's live stats do not provide compatible model features."
+                ) from exc
+            print(f"  Season {season} failed: {exc}", flush=True)
+            continue
         except Exception as exc:
             print(f"  ⚠  Season {season} failed: {exc}", flush=True)
             continue
@@ -315,16 +324,24 @@ def predict(team_a_slug: str, team_b_slug: str, season: int | None = None) -> di
     if season is None:
         season = scraper.get_current_season()
 
+    if team_a_slug.startswith("espn-") or team_b_slug.startswith("espn-"):
+        return {"error": "Prediction unavailable for ESPN teams: this model requires Sports Reference advanced stats."}
+
     if not load_model():
         return {
             "error": (
-                "Model not trained yet. "
-                "Click 'Train Model' in the Predict tab first."
+                "Model not trained yet. Training requires Sports Reference advanced stats; "
+                "the live ESPN fallback does not provide compatible model features."
             )
         }
 
-    feat_a = get_team_features(team_a_slug, season)
-    feat_b = get_team_features(team_b_slug, season)
+    try:
+        feat_a = get_team_features(team_a_slug, season)
+        feat_b = get_team_features(team_b_slug, season)
+    except requests.HTTPError as exc:
+        if exc.response is not None and exc.response.status_code in (403, 404):
+            return {"error": "Prediction unavailable: Sports Reference advanced stats cannot be accessed, and ESPN stats are not compatible with this model."}
+        raise
 
     if feat_a is None:
         return {"error": f"No advanced stats found for '{team_a_slug}' in {season} season."}

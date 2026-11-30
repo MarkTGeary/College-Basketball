@@ -79,8 +79,10 @@ def _player_row(athlete, stats, season):
 
 def player_season_rows(season):
     metadata, items = _all_pages(f"{STATS}/statistics/byathlete", season, 1000)
+    division_one_ids = {team["id"] for team in team_catalog()}
     return [_player_row(item["athlete"], _stats(metadata, item.get("categories", [])), season)
-            for item in items if item.get("athlete", {}).get("id")]
+            for item in items if item.get("athlete", {}).get("id")
+            and str(item["athlete"].get("teamId", "")) in division_one_ids]
 
 
 def team_catalog():

@@ -1,6 +1,6 @@
 # CBB Stats — College Basketball Research Tool
 
-A web app for exploring NCAA men's basketball stats and predicting game outcomes. Data is scraped from [sports-reference.com/cbb](https://www.sports-reference.com/cbb) and a gradient boosting ML model predicts head-to-head win probabilities based on advanced team metrics.
+A web app for exploring NCAA men's basketball stats. It uses [Sports Reference](https://www.sports-reference.com/cbb) when available and falls back to ESPN's season statistics endpoints when Sports Reference blocks requests. The season picker defaults to the active men's college basketball season (2026-27 as of November 2026). A separate gradient boosting model predicts game outcomes only when Sports Reference advanced team metrics are accessible.
 
 ## Features
 
@@ -16,7 +16,7 @@ A web app for exploring NCAA men's basketball stats and predicting game outcomes
 | Layer | Library |
 |---|---|
 | Web server | Flask + Flask-CORS |
-| Scraping | requests + BeautifulSoup4 + lxml |
+| Data | requests + BeautifulSoup4 + lxml; Sports Reference with ESPN fallback |
 | ML | scikit-learn (Gradient Boosting), NumPy, joblib |
 
 ## Setup
@@ -76,21 +76,22 @@ The prediction feature requires training the model first:
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/api/seasons` | List available seasons |
-| GET | `/api/teams?season=2025` | All teams for a season |
-| GET | `/api/teams/search?q=duke&season=2025` | Search teams by name |
-| GET | `/api/teams/<slug>?season=2025` | Team stats (per-game + player breakdown) |
-| GET | `/api/players/search?q=zion` | Search players by name |
-| GET | `/api/players/<slug>` | Player career stats |
+| GET | `/api/teams?season=2027` | All teams for a season |
+| GET | `/api/teams/search?q=duke&season=2027` | Search teams by name |
+| GET | `/api/teams/<slug>?season=2027` | Team stats (per-game + player breakdown) |
+| GET | `/api/players/search?q=boozer&season=2027` | Search players in a season |
+| GET | `/api/players/<slug>` | Player career stats where available; ESPN profiles expose season averages |
 | GET | `/api/players/season/<season>` | All player stats for a season |
-| GET | `/api/leaders?season=2025&stat=pts_per_g` | Top 50 players by stat |
-| GET | `/api/compare/teams?slug=duke&slug=kansas&season=2025` | Side-by-side team comparison |
+| GET | `/api/leaders?season=2027&stat=pts_per_g` | Top 50 players by stat |
+| GET | `/api/compare/teams?slug=duke&slug=kansas&season=2027` | Side-by-side team comparison |
 | GET | `/api/compare/players?slug=<a>&slug=<b>` | Side-by-side player comparison |
-| GET | `/api/predict?team_a=duke&team_b=kansas&season=2025` | Win probability prediction |
+| GET | `/api/predict?team_a=duke&team_b=kansas&season=2027` | Win probability prediction when advanced stats are accessible |
 | POST | `/api/ml/train` | Start background model training |
 | GET | `/api/ml/status` | Check training status |
 
 ## Notes
 
-- Responses from sports-reference are cached in memory for 1 hour to reduce request load.
+- Sports Reference and ESPN responses are cached in memory for 1 hour to reduce request load.
+- ESPN's fallback supplies current team and player averages, roster data, and leaderboards. It does not supply the full totals shown by some Sports Reference profiles or the exact advanced metrics needed by the existing prediction model; prediction returns a clear unavailable error for ESPN teams.
 - The scraper adds a 0.5-second delay between requests to be respectful to the source site.
 - The model is trained using stat differentials (team_a − team_b) across 15 KenPom-style features: pace, offensive/defensive rating, four factors, 3-point rate, 3P%, SRS, and SOS.

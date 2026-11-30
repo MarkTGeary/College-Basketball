@@ -37,14 +37,16 @@ const today = new Date();
 let currentSeason = today.getFullYear() + (today.getMonth() >= 10 ? 1 : 0);
 
 function resetSeasonViews() {
+  compareSelections.players = [null, null];
   compareSelections.teams = [null, null];
   predictSelections = { a: null, b: null };
-  qsa('#compare-teams-inputs .compare-slot, .predict-slot').forEach(slot => {
+  qsa('.compare-slot, .predict-slot').forEach(slot => {
     qsa('input', slot).forEach(input => { input.value = ''; });
     qsa('.compare-dropdown, .compare-selected-label', slot).forEach(el => { el.innerHTML = ''; });
   });
   qs('#teams-table-wrap').innerHTML = '<p class="hint">Search for a team or click "Show All Teams" to load the full season standings.</p>';
   qs('#compare-result').innerHTML = '';
+  qs('#player-search-results').innerHTML = '';
   qs('#leaders-result').innerHTML = '';
   qs('#predict-result').innerHTML = '';
 }
@@ -145,10 +147,11 @@ function slugFromLink(link) {
 function renderTeamsTable(teams) {
   if (!teams.length) return '<p class="hint">No teams found.</p>';
 
-  const ths = TEAM_COLS.map(c => `<th>${c.label}</th>`).join('');
+  const cols = TEAM_COLS.filter(c => c.key === 'school_name' || teams.some(t => t[c.key] !== undefined && t[c.key] !== ''));
+  const ths = cols.map(c => `<th>${c.label}</th>`).join('');
   const rows = teams.map(t => {
     const slug = slugFromLink(t.school_name_link || '');
-    const cells = TEAM_COLS.map(c => {
+    const cells = cols.map(c => {
       if (c.key === 'school_name') {
         return `<td class="name-cell">
           ${slug
