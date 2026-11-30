@@ -2,6 +2,7 @@ from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
 import scraper
 import ml_model
+import espn_predictor
 
 app = Flask(__name__)
 CORS(app)
@@ -177,7 +178,12 @@ def api_predict():
     if not team_a or not team_b:
         return err("team_a and team_b query params required")
     try:
-        result = ml_model.predict(team_a, team_b, season)
+        if team_a.startswith("espn-") and team_b.startswith("espn-"):
+            result = espn_predictor.predict(team_a, team_b, season)
+        elif team_a.startswith("espn-") or team_b.startswith("espn-"):
+            return err("Select two teams from the same stats source.")
+        else:
+            result = ml_model.predict(team_a, team_b, season)
         if "error" in result:
             return err(result["error"])
         return jsonify(result)

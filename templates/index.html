@@ -117,13 +117,13 @@
     <section id="tab-predict" class="tab">
       <div class="predict-intro">
         <p>
-          The ML model is trained on KenPom-style stats (Offensive/Defensive Rating, Pace,
-          Four Factors, 3-Point rate, SRS, SOS) from 2017–2024 seasons.
           Select two teams from the chosen season and click <strong>Predict</strong>.
-          Predictions require Sports Reference advanced stats and may be unavailable when that source blocks access.
+          ESPN teams use a season-stat estimate based on scoring, shooting, rebounding,
+          assists, steals, blocks, and turnovers; no training is needed. Sports Reference
+          teams use the advanced-stats model when that data is available.
         </p>
         <div class="predict-train-row">
-          <button id="predict-train-btn" type="button" class="secondary">Train / Retrain Model</button>
+          <button id="predict-train-btn" type="button" class="secondary">Train Sports Reference Model</button>
           <span id="predict-train-status" class="train-status"></span>
         </div>
       </div>

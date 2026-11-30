@@ -425,6 +425,7 @@ td.low-value { color: var(--red); }
   color: var(--text);
 }
 .prob-winner-label strong { color: var(--accent2); }
+.predict-note { color: var(--muted); font-size: 0.85rem; margin: -4px 0 16px; }
 
 .prob-bars { display: flex; flex-direction: column; gap: 12px; }
 

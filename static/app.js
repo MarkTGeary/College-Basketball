@@ -916,7 +916,7 @@ function pollTrainStatus() {
       pollTrainStatus();
     } else if (s.state === 'idle') {
       // Check if a saved model already exists by attempting a dummy status
-      statusEl.textContent = 'No model trained yet. Click "Train / Retrain Model" to begin.';
+      statusEl.textContent = 'ESPN estimates need no training. Train the Sports Reference model to use advanced stats.';
       statusEl.className = 'train-status';
     }
   } catch { /* ignore */ }
@@ -941,6 +941,7 @@ qs('#predict-btn').addEventListener('click', async () => {
 });
 
 function renderPrediction(data, nameA, nameB) {
+  const isEspnEstimate = data.method === 'espn_estimate';
   const pA = Math.round(data.team_a.win_prob * 100);
   const pB = Math.round(data.team_b.win_prob * 100);
   const winner = data.predicted_winner === data.team_a.slug ? nameA : nameB;
@@ -949,7 +950,8 @@ function renderPrediction(data, nameA, nameB) {
   // Win probability bars
   const probBar = `
     <div class="prob-section">
-      <div class="prob-winner-label">Predicted winner: <strong>${winner}</strong> (${conf}% confidence)</div>
+      <div class="prob-winner-label">${isEspnEstimate ? 'ESPN stat estimate' : 'Predicted winner'}: <strong>${winner}</strong> (${conf}%${isEspnEstimate ? ' estimated chance' : ' confidence'})</div>
+      ${data.note ? `<p class="predict-note">${data.note}</p>` : ''}
       <div class="prob-bars">
         <div class="prob-bar-wrap">
           <span class="prob-team-name">${nameA}</span>
@@ -972,20 +974,19 @@ function renderPrediction(data, nameA, nameB) {
   const adv = [...(data.advantages || [])].sort((a, b) => b.importance - a.importance);
 
   const advRows = adv.map(row => {
-    const aBetter = row.better_team === 'a';
-    const classA  = aBetter ? 'winner' : 'loser';
-    const classB  = aBetter ? 'loser'  : 'winner';
+    const classA = row.better_team === 'tie' ? '' : row.better_team === 'a' ? 'winner' : 'loser';
+    const classB = row.better_team === 'tie' ? '' : row.better_team === 'b' ? 'winner' : 'loser';
     const impPct  = Math.round((row.importance || 0) * 100 * 10) / 10;
     return `<tr>
       <td class="${classA}">${fmtStat(row.team_a)}</td>
       <td class="stat-label-cell">${row.stat}</td>
       <td class="${classB}">${fmtStat(row.team_b)}</td>
-      <td class="importance-cell" title="Feature importance">${impPct > 0 ? impPct + '%' : ''}</td>
+      <td class="importance-cell" title="${isEspnEstimate ? 'Estimate weight' : 'Feature importance'}">${impPct > 0 ? impPct + '%' : ''}</td>
     </tr>`;
   }).join('');
 
   const advTable = `
-    <div class="section-title">Stat Breakdown <span style="font-size:0.8rem;color:var(--muted);font-weight:400">(sorted by model importance)</span></div>
+    <div class="section-title">Stat Breakdown <span style="font-size:0.8rem;color:var(--muted);font-weight:400">(sorted by ${isEspnEstimate ? 'estimate weight' : 'model importance'})</span></div>
     <div class="table-wrap">
       <table class="compare-table predict-adv-table">
         <thead>
@@ -993,7 +994,7 @@ function renderPrediction(data, nameA, nameB) {
             <th style="width:28%">${nameA}</th>
             <th style="text-align:center;width:30%">Stat</th>
             <th style="width:28%">${nameB}</th>
-            <th style="width:14%" title="How much this stat influences the model">Impact</th>
+            <th style="width:14%" title="How much this stat influences the ${isEspnEstimate ? 'estimate' : 'model'}">${isEspnEstimate ? 'Weight' : 'Impact'}</th>
           </tr>
         </thead>
         <tbody>${advRows}</tbody>
