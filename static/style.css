@@ -505,3 +505,243 @@ td.low-value { color: var(--red); }
   border-radius: 4px;
   padding: 2px 8px;
 }
+
+/* ===== Bracket ===== */
+.bracket-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.bracket-head h1, .bracket-head h2 { font-size: 1.5rem; }
+.bracket-head p { color: var(--muted); margin-top: 6px; line-height: 1.5; }
+.bracket-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.bracket-region-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.bracket-region-tab {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.bracket-region-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.bracket-region {
+  margin-bottom: 28px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.bracket-region h2, .bracket-region h3 { margin-bottom: 14px; font-size: 1.15rem; }
+
+.bracket-rounds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(210px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.bracket-round { min-width: 210px; }
+.bracket-round h3, .bracket-round h4 {
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.bracket-matchup {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  margin-bottom: 10px;
+}
+
+.bracket-matchup.selected { border-color: var(--accent); }
+.bracket-matchup-title { color: var(--muted); font-size: 0.72rem; margin-bottom: 6px; }
+.bracket-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 7px;
+  border-radius: 5px;
+  color: var(--text);
+}
+
+.bracket-team + .bracket-team { border-top: 1px solid var(--border); }
+.bracket-team.winner, .bracket-team.picked, .bracket-team.selected { color: var(--green); font-weight: 700; }
+.bracket-team.empty { color: var(--muted); }
+.bracket-seed { flex: 0 0 20px; font-size: 0.75rem; color: var(--muted); }
+.bracket-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bracket-pick, .bracket-edit, .bracket-compare {
+  padding: 4px 7px;
+  font-size: 0.72rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.bracket-pick:hover, .bracket-edit:hover, .bracket-compare:hover { background: var(--surface); }
+.bracket-matchup-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 7px; }
+
+.bracket-final-four {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.bracket-final-four h2, .bracket-final-four h3 { margin-bottom: 12px; font-size: 1.15rem; }
+.bracket-final-four .bracket-rounds { grid-template-columns: repeat(3, minmax(210px, 1fr)); }
+
+.bracket-champion {
+  display: flex;
+  align-items: center;
+  min-height: 74px;
+  padding: 14px;
+  background: var(--surface2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent2);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+#bracket-notice:not(:empty) {
+  margin-bottom: 12px;
+  color: var(--accent2);
+  line-height: 1.5;
+}
+
+.bracket-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 72%);
+}
+
+.bracket-editor[hidden] { display: none; }
+
+.bracket-editor-card {
+  width: min(100%, 520px);
+  max-height: min(740px, calc(100dvh - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 35%);
+}
+
+.bracket-editor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.bracket-editor-top h3 { font-size: 1.1rem; }
+.bracket-editor-card label { color: var(--muted); font-size: 0.85rem; }
+.bracket-editor-card input[type="search"] {
+  width: 100%;
+  padding: 9px 12px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.bracket-editor-card input[type="search"]:focus {
+  outline: 2px solid var(--accent2);
+  outline-offset: 1px;
+}
+
+.bracket-team-results {
+  min-height: 120px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.bracket-catalog-team {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  text-align: left;
+  white-space: normal;
+}
+
+.bracket-catalog-team:last-child { border-bottom: 0; }
+.bracket-catalog-team:hover:not(:disabled), .bracket-catalog-team:focus-visible { background: var(--surface2); }
+.bracket-catalog-team:disabled { color: var(--muted); cursor: not-allowed; opacity: 0.65; }
+
+.bracket-compare-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 20px 0;
+}
+
+.bracket-compare-panel h2 { margin-bottom: 12px; font-size: 1.15rem; }
+.bracket-compare-panel .table-wrap { max-width: 100%; }
+.bracket-compare-panel:empty { display: none; }
+
+.bracket-team:focus-visible, .bracket-region-tab:focus-visible,
+.bracket-pick:focus-visible, .bracket-edit:focus-visible,
+.bracket-compare:focus-visible, .bracket-catalog-team:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .header-inner { height: auto; min-height: 60px; flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; }
+  .header-inner nav { order: 3; width: 100%; overflow-x: auto; padding-bottom: 3px; }
+  .header-inner .tab-btn { flex: 0 0 auto; }
+  main { padding: 16px; }
+  .bracket-rounds { grid-template-columns: repeat(4, minmax(210px, 230px)); }
+  .bracket-final-four .bracket-rounds { grid-template-columns: repeat(3, minmax(210px, 230px)); }
+}
+
+@media (max-width: 520px) {
+  .bracket-region, .bracket-final-four, .bracket-compare-panel { padding: 12px; }
+  .bracket-head h1, .bracket-head h2 { font-size: 1.3rem; }
+  .bracket-actions { width: 100%; }
+  .bracket-actions button { flex: 1; }
+  .bracket-editor-card { padding: 14px; }
+}

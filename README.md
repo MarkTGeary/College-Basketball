@@ -7,6 +7,7 @@ A web app for exploring NCAA men's basketball stats and predicting game outcomes
 - **Teams** — search and view per-game and season totals for any team
 - **Players** — search players and view per-game/season stats
 - **Compare** — side-by-side comparison of two teams or players
+- **Bracket** — build a 64-team March Madness bracket, choose winners, and compare teams in each matchup
 - **Leaders** — season leaderboards sortable by any stat
 - **Predict** — train an ML model on historical seasons, then predict a winner for any two teams with a full stat-advantage breakdown
 
@@ -49,6 +50,12 @@ python app.py
 ```
 
 Then open [http://localhost:5000](http://localhost:5000) in your browser.
+
+## Bracket
+
+Open the **Bracket** tab and choose a season. The 64 first-round slots start empty, so you can fill in the announced field later. Assign a team to each seed, then pick winners to advance them through the championship. Open a matchup's comparison to see the same team stats used by the Compare tab.
+
+The bracket is saved automatically in this browser, separately for each season. **Reset bracket** clears the selected season's teams and picks. Browser storage does not sync across devices.
 
 ## Training the ML Model
 

@@ -48,6 +48,7 @@ async function initSeasons() {
     });
     sel.addEventListener('change', () => {
       currentSeason = parseInt(sel.value);
+      window.BracketApp?.setSeason(currentSeason);
     });
   } catch (e) {
     console.error('Failed to load seasons', e);

@@ -14,6 +14,7 @@
         <button class="tab-btn active" data-tab="teams">Teams</button>
         <button class="tab-btn" data-tab="players">Players</button>
         <button class="tab-btn" data-tab="compare">Compare</button>
+        <button class="tab-btn" data-tab="bracket">Bracket</button>
         <button class="tab-btn" data-tab="leaders">Leaders</button>
         <button class="tab-btn" data-tab="predict">Predict</button>
       </nav>
@@ -88,6 +89,11 @@
       <div id="compare-result"></div>
     </section>
 
+    <!-- BRACKET TAB -->
+    <section id="tab-bracket" class="tab" aria-label="March Madness bracket">
+      <div id="bracket-root"></div>
+    </section>
+
     <!-- LEADERS TAB -->
     <section id="tab-leaders" class="tab">
       <div class="leaders-controls">
@@ -148,5 +154,6 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="/static/app.js"></script>
+  <script src="/static/bracket.js"></script>
 </body>
 </html>
