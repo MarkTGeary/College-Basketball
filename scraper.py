@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 import time
 import re
+import espn
 
 BASE_URL = "https://www.sports-reference.com/cbb"
 HEADERS = {
@@ -61,19 +62,26 @@ def _parse_table(soup, table_id):
 # ---------------------------------------------------------------------------
 
 def get_available_seasons():
-    from datetime import date
-    current_year = date.today().year
+    current_year = get_current_season()
     seasons = []
-    for y in range(current_year + 1, current_year - 10, -1):
+    for y in range(current_year, current_year - 10, -1):
         seasons.append({"label": f"{y-1}-{str(y)[2:]}", "value": y})
     return seasons
+
+
+def get_current_season(today=None):
+    """Return the ending year of the current men's basketball season."""
+    from datetime import date
+
+    today = today or date.today()
+    return today.year + 1 if today.month >= 11 else today.year
 
 
 # ---------------------------------------------------------------------------
 # Team stats
 # ---------------------------------------------------------------------------
 
-def get_all_teams(season: int):
+def _sports_reference_all_teams(season: int):
     url = f"{BASE_URL}/seasons/men/{season}-school-stats.html"
     html, _ = _get(url)
     soup = BeautifulSoup(html, "lxml")
@@ -81,7 +89,7 @@ def get_all_teams(season: int):
     return [r for r in rows if r.get("school_name")]
 
 
-def get_team_stats(team_slug: str, season: int):
+def _sports_reference_team_stats(team_slug: str, season: int):
     url = f"{BASE_URL}/schools/{team_slug}/men/{season}.html"
     html, _ = _get(url)
     soup = BeautifulSoup(html, "lxml")
@@ -141,7 +149,7 @@ def search_teams(query: str, season: int):
 # Player stats
 # ---------------------------------------------------------------------------
 
-def search_players(query: str):
+def _sports_reference_search_players(query: str):
     """Search for players by name. Handles both redirect (unique match) and list results."""
     url = f"{BASE_URL}/search/search.fcgi"
     html, final_url = _get(url, params={"search": query})
@@ -191,7 +199,7 @@ def search_players(query: str):
     return results[:30]
 
 
-def get_player_stats(player_slug: str):
+def _sports_reference_player_stats(player_slug: str):
     url = f"https://www.sports-reference.com/cbb/players/{player_slug}.html"
     html, _ = _get(url)
     soup = BeautifulSoup(html, "lxml")
@@ -311,9 +319,69 @@ def get_advanced_team_stats(season: int) -> list:
 # Season player leaders (per-game table)
 # ---------------------------------------------------------------------------
 
-def get_season_player_stats(season: int):
+def _sports_reference_season_player_stats(season: int):
     url = f"{BASE_URL}/seasons/men/{season}-players.html"
     html, _ = _get(url)
     soup = BeautifulSoup(html, "lxml")
     rows = _parse_table(soup, "players")
     return [r for r in rows if r.get("player")]
+
+
+def _source_blocked(exc):
+    return isinstance(exc, requests.HTTPError) and exc.response is not None and exc.response.status_code in (403, 404)
+
+
+def get_all_teams(season: int):
+    try:
+        rows = _sports_reference_all_teams(season)
+        if rows:
+            return rows
+    except requests.HTTPError as exc:
+        if not _source_blocked(exc):
+            raise
+    return espn.team_season_rows(season)
+
+
+def get_team_stats(team_slug: str, season: int):
+    if team_slug.startswith("espn-"):
+        return espn.team_detail(team_slug.removeprefix("espn-"), season)
+    try:
+        data = _sports_reference_team_stats(team_slug, season)
+        if data.get("team_per_game") or data.get("player_per_game"):
+            return data
+    except requests.HTTPError as exc:
+        if not _source_blocked(exc):
+            raise
+    return espn.team_detail(team_slug, season)
+
+
+def search_players(query: str, season: int | None = None):
+    season = season or get_current_season()
+    try:
+        return _sports_reference_search_players(query)
+    except requests.HTTPError as exc:
+        if not _source_blocked(exc):
+            raise
+    return espn.search_players(query, season)
+
+
+def get_player_stats(player_slug: str):
+    if player_slug.startswith("espn-"):
+        return espn.player_detail(player_slug)
+    try:
+        return _sports_reference_player_stats(player_slug)
+    except requests.HTTPError as exc:
+        if not _source_blocked(exc):
+            raise
+    raise ValueError("Sports Reference player URL is unavailable; search for the player to open the ESPN profile.")
+
+
+def get_season_player_stats(season: int):
+    try:
+        rows = _sports_reference_season_player_stats(season)
+        if rows:
+            return rows
+    except requests.HTTPError as exc:
+        if not _source_blocked(exc):
+            raise
+    return espn.player_season_rows(season)

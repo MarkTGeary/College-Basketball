@@ -33,12 +33,29 @@ function errHtml(msg) {
 // Season picker
 // ============================================================
 
-let currentSeason = 2025;
+const today = new Date();
+let currentSeason = today.getFullYear() + (today.getMonth() >= 10 ? 1 : 0);
+
+function resetSeasonViews() {
+  compareSelections.teams = [null, null];
+  predictSelections = { a: null, b: null };
+  qsa('#compare-teams-inputs .compare-slot, .predict-slot').forEach(slot => {
+    qsa('input', slot).forEach(input => { input.value = ''; });
+    qsa('.compare-dropdown, .compare-selected-label', slot).forEach(el => { el.innerHTML = ''; });
+  });
+  qs('#teams-table-wrap').innerHTML = '<p class="hint">Search for a team or click "Show All Teams" to load the full season standings.</p>';
+  qs('#compare-result').innerHTML = '';
+  qs('#leaders-result').innerHTML = '';
+  qs('#predict-result').innerHTML = '';
+}
 
 async function initSeasons() {
   try {
     const seasons = await apiFetch('/api/seasons');
     const sel = qs('#season-select');
+    if (!seasons.length) throw new Error('No seasons available');
+    currentSeason = seasons[0].value;
+    window.BracketApp?.setSeason(currentSeason);
     seasons.forEach(s => {
       const opt = document.createElement('option');
       opt.value = s.value;
@@ -47,7 +64,8 @@ async function initSeasons() {
       sel.appendChild(opt);
     });
     sel.addEventListener('change', () => {
-      currentSeason = parseInt(sel.value);
+      currentSeason = parseInt(sel.value, 10);
+      resetSeasonViews();
       window.BracketApp?.setSeason(currentSeason);
     });
   } catch (e) {
@@ -293,7 +311,7 @@ async function searchPlayers(query) {
   detailEl.innerHTML = '';
   resultsEl.innerHTML = loading();
   try {
-    const results = await apiFetch(`/api/players/search?q=${encodeURIComponent(query)}`);
+    const results = await apiFetch(`/api/players/search?q=${encodeURIComponent(query)}&season=${currentSeason}`);
     if (!results.length) {
       resultsEl.innerHTML = '<p class="hint">No players found.</p>';
       return;
@@ -399,7 +417,7 @@ function wireCompareSearch(inputEl, dropdownEl, labelEl, mode, slotIdx) {
       try {
         let items = [];
         if (mode === 'players') {
-          const results = await apiFetch(`/api/players/search?q=${encodeURIComponent(q)}`);
+          const results = await apiFetch(`/api/players/search?q=${encodeURIComponent(q)}&season=${currentSeason}`);
           items = results.slice(0, 10).map(r => ({ slug: r.slug, name: r.name }));
         } else {
           const results = await apiFetch(`/api/teams/search?q=${encodeURIComponent(q)}&season=${currentSeason}`);
@@ -493,19 +511,23 @@ const COMPARE_PLAYER_STATS = [
   { key: 'mp_per_g',   label: 'MPG' },
 ];
 
-function latestSeasonRow(perGame) {
-  // year_id is the season column (e.g. "2024-25"); skip Career row
-  const rows = (perGame || []).filter(r => r.year_id && r.year_id !== 'Career');
-  return rows[rows.length - 1] || {};
+function selectedSeasonRow(perGame) {
+  const label = `${currentSeason - 1}-${String(currentSeason).slice(2)}`;
+  return (perGame || []).find(r => r.year_id === label) || null;
 }
 
 function renderPlayerCompare(pa, pb) {
-  const ra = latestSeasonRow(pa.per_game);
-  const rb = latestSeasonRow(pb.per_game);
+  const ra = selectedSeasonRow(pa.per_game);
+  const rb = selectedSeasonRow(pb.per_game);
   const na = pa.meta?.name || pa.slug;
   const nb = pb.meta?.name || pb.slug;
-  const sa = ra.year_id || '';
-  const sb = rb.year_id || '';
+  const seasonLabel = `${currentSeason - 1}-${String(currentSeason).slice(2)}`;
+  if (!ra || !rb) {
+    const missing = [!ra ? na : null, !rb ? nb : null].filter(Boolean).join(' and ');
+    return `<p class="hint">No ${seasonLabel} per-game stats found for ${missing}.</p>`;
+  }
+  const sa = ra.year_id;
+  const sb = rb.year_id;
 
   const lowerBetter = new Set(['tov_per_g']);
 
@@ -553,7 +575,7 @@ function renderPlayerCompare(pa, pb) {
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <p style="color:var(--muted);font-size:0.8rem;margin-top:8px">Showing most recent college season per-game averages.</p>`;
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:8px">Showing ${seasonLabel} per-game averages.</p>`;
 }
 
 // ---- Team compare ----

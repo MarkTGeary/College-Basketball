@@ -305,13 +305,16 @@ _STAT_META = [
 ]
 
 
-def predict(team_a_slug: str, team_b_slug: str, season: int = 2025) -> dict:
+def predict(team_a_slug: str, team_b_slug: str, season: int | None = None) -> dict:
     """
     Predict the win probability for team_a vs team_b in *season*.
 
     Returns a dict with win probabilities, predicted winner, confidence,
     and a breakdown of stat advantages.
     """
+    if season is None:
+        season = scraper.get_current_season()
+
     if not load_model():
         return {
             "error": (

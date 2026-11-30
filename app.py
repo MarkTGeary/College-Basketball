@@ -35,7 +35,7 @@ def api_seasons():
 
 @app.route("/api/teams")
 def api_teams():
-    season = request.args.get("season", type=int, default=2025)
+    season = request.args.get("season", type=int, default=scraper.get_current_season())
     try:
         teams = scraper.get_all_teams(season)
         return jsonify(teams)
@@ -46,7 +46,7 @@ def api_teams():
 @app.route("/api/teams/search")
 def api_teams_search():
     query = request.args.get("q", "").strip()
-    season = request.args.get("season", type=int, default=2025)
+    season = request.args.get("season", type=int, default=scraper.get_current_season())
     if not query:
         return err("q parameter required")
     try:
@@ -58,7 +58,7 @@ def api_teams_search():
 
 @app.route("/api/teams/<team_slug>")
 def api_team_detail(team_slug):
-    season = request.args.get("season", type=int, default=2025)
+    season = request.args.get("season", type=int, default=scraper.get_current_season())
     try:
         data = scraper.get_team_stats(team_slug, season)
         return jsonify(data)
@@ -73,10 +73,11 @@ def api_team_detail(team_slug):
 @app.route("/api/players/search")
 def api_players_search():
     query = request.args.get("q", "").strip()
+    season = request.args.get("season", type=int, default=scraper.get_current_season())
     if not query:
         return err("q parameter required")
     try:
-        results = scraper.search_players(query)
+        results = scraper.search_players(query, season)
         return jsonify(results)
     except Exception as e:
         return err(str(e))
@@ -106,7 +107,7 @@ def api_season_players(season):
 
 @app.route("/api/leaders")
 def api_leaders():
-    season = request.args.get("season", type=int, default=2025)
+    season = request.args.get("season", type=int, default=scraper.get_current_season())
     stat = request.args.get("stat", "pts_per_g")
     try:
         data = scraper.get_season_player_stats(season)
@@ -140,7 +141,7 @@ def api_compare_players():
 @app.route("/api/compare/teams")
 def api_compare_teams():
     team_slugs = request.args.getlist("slug")
-    season = request.args.get("season", type=int, default=2025)
+    season = request.args.get("season", type=int, default=scraper.get_current_season())
     if len(team_slugs) < 2:
         return err("Provide at least 2 slug parameters")
     try:
@@ -172,7 +173,7 @@ def api_ml_status():
 def api_predict():
     team_a = request.args.get("team_a", "").strip()
     team_b = request.args.get("team_b", "").strip()
-    season = request.args.get("season", type=int, default=2025)
+    season = request.args.get("season", type=int, default=scraper.get_current_season())
     if not team_a or not team_b:
         return err("team_a and team_b query params required")
     try:
